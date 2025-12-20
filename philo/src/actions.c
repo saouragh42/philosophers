@@ -41,7 +41,23 @@ void	release_forks(t_philo *philo)
 
 void	philo_eat(t_philo *philo)
 {
+	if (is_simulation_over(philo->data))
+		return ;
 	take_forks(philo);
+	if (is_simulation_over(philo->data))
+	{
+		release_forks(philo);
+		return ;
+	}
+	pthread_mutex_lock(&philo->data->meal_mutex);
+	if (philo->data->must_eat_count != -1
+		&& philo->meals_eaten >= philo->data->must_eat_count)
+	{
+		pthread_mutex_unlock(&philo->data->meal_mutex);
+		release_forks(philo);
+		return ;
+	}
+	pthread_mutex_unlock(&philo->data->meal_mutex);
 	speak_your_mind(philo, "is eating");
 	pthread_mutex_lock(&philo->data->meal_mutex);
 	philo->last_meal_time = get_time_ms();

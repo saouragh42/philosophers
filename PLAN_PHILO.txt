@@ -1,0 +1,79 @@
+===============================================================================
+                        PLAN DE DÉVELOPPEMENT - PHILOSOPHERS
+                          École 42 - Dining Problem
+===============================================================================
+
+1. CONTEXTE & OBJECTIFS
+-------------------------------------------------------------------------------
+- Implémenter le projet `philo` en C, conforme à la Norm et aux contraintes du sujet :
+  pas de variables globales, uniquement les fonctions autorisées, log thread-safe.
+- Représenter chaque philosophe par un thread et chaque fourchette par un mutex.
+- Gérer les états (prendre fourchettes, manger, dormir, penser, mourir) avec des logs
+  `timestamp_ms X action` et assurer une détection de mort dans les 10 ms.
+- Fournir un Makefile complet (`NAME`, `all`, `clean`, `fclean`, `re`) compilant avec
+  `cc -Wall -Wextra -Werror` sans relinks inutiles.
+
+2. ARCHITECTURE PROPOSÉE
+-------------------------------------------------------------------------------
+philo/
+├── Makefile
+├── includes/
+│   └── philosophers.h  # structures, prototypes, defines, mutex partagés
+└── src/
+    ├── main.c          # boucle principale : parse → init → threads → cleanup
+    ├── parsing.c       # gestion des arguments et erreurs
+    ├── init.c          # initialisation des données, mutex, tableaux
+    ├── cleanup.c       # destruction des mutex, libération mémoire
+    ├── time.c          # get_time(), timestamp, ft_usleep() précis
+    ├── logging.c       # prints protégés, arrêt après mort
+    ├── forks.c         # prise/repose des fourchettes (stratégie anti-deadlock)
+    ├── actions.c       # eat/sleep/think, mise à jour des repas
+    ├── routine.c       # boucle des philosophes, vérifications stop
+    └── monitor.c       # surveillance des morts et compteur must_eat
+
+3. PLAN PHASÉ (milestones)
+-------------------------------------------------------------------------------
+- Phase 1 – Structure et compilation :
+  créer l’arborescence, rédiger le Makefile conforme et définir `philosophers.h`.
+- Phase 2 – Parsing et init :
+  valider les arguments, initialiser les structures `t_data`, `t_philo`, mutex et forks,
+  préparer les routines et tests de base, et prévoir la libération avec `cleanup.c`.
+- Phase 3 – Temps et logs :
+  fournir les utilitaires temporels (timestamp, `ft_usleep`) et une journalisation thread-safe
+  garantissant les formats exigés.
+- Phase 4 – Actions et routine :
+  implémenter les fonctions `eat`, `sleep`, `think`, la gestion des forks (stratégie pair/impair ou
+  toujours la plus petite fourchette d’abord) et la routine principale des philosophes.
+- Phase 5 – Monitoring :
+  créer le thread `monitor.c` qui détecte les morts (moins de 10 ms) et gère la condition
+  `number_of_times_each_philosopher_must_eat`.
+- Phase 6 – Tests et robustesse :
+  exécuter les scénarios clés (`./philo 1 800 200 200`, `./philo 5 800 200 200`, etc.),
+  vérifier qu’il n’y a pas de data races ou deadlocks, et traiter les cas limites (1 philo,
+  temps très courts, grands nombres).
+- Phase 7 – Finitions :
+  s’assurer que la Norm est respectée, documenter (README avec usage et tests), et préparer
+  des tests personnels pour la défense (non soumis).
+
+4. CHECKLIST DE SUIVI
+-------------------------------------------------------------------------------
+- [ ] Phase 1 – Structure et compilation : dossiers, Makefile, `philosophers.h`.
+- [ ] Phase 2 – Parsing et init : `parsing.c`, `init.c`, `cleanup.c` avec validation et mutex.
+- [ ] Phase 3 – Temps et logs : `time.c`, `ft_usleep`, `logging.c`.
+- [ ] Phase 4 – Routine et actions : `forks.c`, `actions.c`, `routine.c`, stratégie anti-deadlock.
+- [ ] Phase 5 – Monitor : `monitor.c`, détection mort <10ms, compteur `must_eat`.
+- [ ] Phase 6 – Tests & robustesse : cas critiques, deadlocks, cas limites.
+- [ ] Phase 7 – Finitions : conformité Norme, README, tests personnels.
+
+5. NOTES SUPPLÉMENTAIRES
+-------------------------------------------------------------------------------
+- Les logs doivent utiliser `gettimeofday()`/`get_time()` pour un timestamp millisecondes.
+- Utiliser `pthread_mutex_t` pour chaque fourchette + un mutex d’écriture pour `printf`.
+- Le thread `monitor` vérifie en permanence `last_meal` et déclenche `simulation_stop`.
+- Prévoir des protections pour éviter les data races sur `simulation_stop`, `meals_eaten` et
+  `last_meal_time`.
+- Tous les tests en phase finale tiennent compte des arguments optionnels (must_eat).
+
+===============================================================================
+FIN DU PLAN
+===============================================================================

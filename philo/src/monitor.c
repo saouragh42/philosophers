@@ -62,13 +62,13 @@ static int	check_all_ate_enough(t_philo *philos, t_data *data)
 		}
 		i++;
 	}
-	pthread_mutex_unlock(&data->meal_mutex);
 	if (all_done)
 	{
 		pthread_mutex_lock(&data->simulation_mutex);
 		data->died_or_satiated = 1;
 		pthread_mutex_unlock(&data->simulation_mutex);
 	}
+	pthread_mutex_unlock(&data->meal_mutex);
 	return (all_done);
 }
 
